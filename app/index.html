@@ -44,7 +44,7 @@
   .rating[data-level="medium"] { color: #914e06; }
   .rating[data-level="heavy"], .rating[data-level="extremely high"] { color: #a13929; }
   .rating::first-letter { text-transform: uppercase; }
-  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.3vw, 14px); }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 1.3vw, 14px); }
   button { font: inherit; color: inherit; cursor: pointer; }
   .tabs button { font-size: clamp(14px, 4vw, 17px); font-weight: 600; padding: 12px 2px; box-shadow: 0 2px 0 var(--line); }
   .calendar a.arrow:hover, .date-button:hover, .tabs button:hover { border-color: var(--accent); background: #eff7f2; }
@@ -116,7 +116,7 @@ import htm from "https://esm.sh/htm@3";
 const html = htm.bind(h);
 const root = document.getElementById("app");
 const source = "https://www.houstonhealth.org/services/pollen-mold/";
-const names = { tree: "Tree pollen", weed: "Weed pollen", mold: "Mold spores" };
+const names = { tree: "Tree pollen", weed: "Weed pollen", mold: "Mold spores", grass: "Grass pollen" };
 const trendDays = 90;
 const units = "Counts per cubic meter of air";
 const dayNumber = date => Date.parse(date) / 86400000;
@@ -248,7 +248,7 @@ function DayDetail({ selected, category, rows, start, end }) {
   const counts = selected[3];
   const total = selected[1][data.categories.indexOf(category)];
   const types = data.types.flatMap(({ type, category: group }, i) =>
-    group === category ? [{ type, count: counts[i], i }] : [])
+    group === category && i in counts ? [{ type, count: counts[i], i }] : [])
     .sort((a, b) => (b.count ?? -1) - (a.count ?? -1));
   const preview = types.filter(({ count }) => count !== 0).slice(0, 5);
   const visible = showAll ? types : preview;
@@ -263,7 +263,7 @@ function DayDetail({ selected, category, rows, start, end }) {
         <span class="type-count"><${Count} value=${count} missing="Missing" /></span>
       </span></summary>
       ${expanded[i] && html`<${Trend} key=${end} compact label=${type} series=${rows.map(row => [row[0], row[3][i]])} start=${start} end=${end} />`}
-    </details>`) : html`<p class="muted">All measured types were zero.</p>`}
+    </details>`) : html`<p class="muted">${types.length ? "All measured types were zero." : "No measurements available."}</p>`}
     ${types.length > preview.length && html`<button aria-expanded=${showAll} onClick=${() => setShowAll(!showAll)}>
       ${showAll ? "Show fewer types" : `Show all types (${types.length})`}
     </button>`}

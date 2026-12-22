@@ -11,5 +11,6 @@ Imports:
   stringr,
   tools,
   xml2
+Suggests: readxl
 Remotes: r-lib/gha
 License: MIT
