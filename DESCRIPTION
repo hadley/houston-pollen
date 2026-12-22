@@ -9,6 +9,7 @@ Imports:
   nanoparquet (>= 0.3.1),
   rvest,
   stringr,
-  tools
+  tools,
+  xml2
 Remotes: r-lib/gha
 License: MIT
