@@ -24,4 +24,4 @@ archive <- read_archive("/path/to/cache")
 import_archive(archive)
 ```
 
-The import writes only yearly files in `collapsed/`. Both the import and scheduled rebuilds prefer the complete daily report whenever one exists. Run `Rscript archive/test.R` to check the parser and merge without network access.
+The import writes only yearly files in `data/collapsed/` on the [data branch](../README.md#local-setup). Both the import and scheduled rebuilds prefer the complete daily report whenever one exists. Run `Rscript archive/test.R` to check the parser and merge without network access.

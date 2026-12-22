@@ -1,10 +1,15 @@
 on:
   push:
+    branches: [main]
   workflow_dispatch:
   # Run at 9:23pm Monday-Friday
   schedule: [{cron: '23 21 * * 1-5'}]
 
 name: scrape
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
 
 jobs:
   scrape:
@@ -14,7 +19,12 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
+    - name: Check out data
+      uses: actions/checkout@v5
+      with:
+        ref: data
+        path: data
     - uses: r-lib/actions/setup-r@v2
       with:
         use-public-rspm: true
@@ -26,14 +36,15 @@ jobs:
     - name: Collapse into yearly parquet files
       run: Rscript collapse.R
 
-    - name: Create commit message
-      id: commit_message_step
+    - name: Commit and push data
+      if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      working-directory: data
       run: |
-        echo "commit_message=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> $GITHUB_OUTPUT
-
-    - uses: stefanzweifel/git-auto-commit-action@v5
-      with:
-        commit_message: ${{ steps.commit_message_step.outputs.commit_message }}
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git add -A
+        git diff --staged --quiet || git commit -m "Data from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        git push origin HEAD:data
 
     - name: Build Pages data
       if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)

@@ -1,6 +1,6 @@
 types <- read.csv("categories.csv")
 thresholds <- read.csv("thresholds.csv")
-paths <- Sys.glob("collapsed/*.parquet")
+paths <- Sys.glob("data/collapsed/*.parquet")
 stopifnot(length(paths) > 0L)
 data <- do.call(rbind, lapply(paths, nanoparquet::read_parquet))
 data$id <- match(data$type, types$type)

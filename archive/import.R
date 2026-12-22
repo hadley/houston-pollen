@@ -72,6 +72,6 @@ import_archive <- function(data) {
     paths <- Sys.glob(sprintf("data/%s-*.parquet", year))
     daily <- do.call(rbind, lapply(paths, nanoparquet::read_parquet))
     reports <- combine_reports(years[[year]], daily)
-    nanoparquet::write_parquet(reports, sprintf("collapsed/%s.parquet", year))
+    nanoparquet::write_parquet(reports, sprintf("data/collapsed/%s.parquet", year))
   }
 }

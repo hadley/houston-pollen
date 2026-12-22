@@ -2,7 +2,7 @@ library(nanoparquet)
 library(gha)
 source("yearly.R")
 
-prev <- readRDS("to_collapse.rds")
+prev <- readRDS("data/to_collapse.rds")
 
 paths <- Sys.glob('data/*.parquet')
 gha_notice("{length(paths)} total paths")
@@ -19,7 +19,7 @@ same <- vapply(
 for (i in seq_along(to_collapse)[!same]) {
   paths <- to_collapse[[i]]
   year <- names(to_collapse)[[i]]
-  out_path <- sprintf('collapsed/%s.parquet', year)
+  out_path <- sprintf('data/collapsed/%s.parquet', year)
   gha_notice("Updating {year} with {length(paths)} files")
 
   data <- paths |> lapply(read_parquet)
@@ -36,4 +36,4 @@ for (i in seq_along(to_collapse)[!same]) {
   write_parquet(data, out_path)
 }
 
-saveRDS(to_collapse, 'to_collapse.rds')
+saveRDS(to_collapse, 'data/to_collapse.rds')
