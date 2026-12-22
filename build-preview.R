@@ -16,9 +16,14 @@ rating <- function(count, category) {
 }
 
 days <- lapply(split(data, format(data$date)), function(day) {
-  counts <- day$count[match(seq_len(nrow(types)), day$id)]
-  totals <- vapply(split(counts, factor(types$category, levels = categories)), sum, numeric(1))
-  # [date, category totals, severity labels, counts in types order]
+  # Omit unmeasured types but retain explicit missing values as JSON null.
+  counts <- setNames(as.list(day$count), day$id - 1L)
+  # The set of measured types varies between historical workbooks.
+  groups <- factor(types$category[day$id], levels = categories)
+  totals <- vapply(split(day$count, groups), function(x) {
+    if (length(x)) sum(x) else NA_real_
+  }, numeric(1))
+  # [date, category totals, severity labels, counts keyed by zero-based type index]
   list(format(day$date[1]), unname(totals), unname(Map(rating, totals, categories)), counts)
 })
 

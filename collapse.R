@@ -1,5 +1,6 @@
 library(nanoparquet)
 library(gha)
+source("yearly.R")
 
 prev <- readRDS("to_collapse.rds")
 
@@ -23,7 +24,15 @@ for (i in seq_along(to_collapse)[!same]) {
 
   data <- paths |> lapply(read_parquet)
   data <- do.call(rbind, data)
-  
+  # Workbook observations exist only in the yearly file. Remove the previous
+  # scrape before merging so deleted daily files don't become archive rows.
+  if (file.exists(out_path)) {
+    old <- read_parquet(out_path)
+    previous <- tools::file_path_sans_ext(basename(as.character(prev[[year]])))
+    archive <- old[!format(old$date) %in% previous, ]
+    data <- combine_reports(archive, data)
+  }
+
   write_parquet(data, out_path)
 }
 
