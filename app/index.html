@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houston pollen and mold</title>
+<style>
+  :root { color-scheme: light; --ink: #192b23; --muted: #4d6559; --accent: #246548;
+    --line: #d9e4d9; --paper: #f4f7f1; --tint: #e9f3e8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  main { width: min(1120px, 100%); margin: auto; padding: 32px clamp(16px, 4vw, 40px); }
+  header { margin-bottom: 20px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(30px, 5vw, 48px); letter-spacing: -.05em; line-height: 1.1; margin: 4px 0 8px; }
+  h2 { font-size: 21px; letter-spacing: -.025em; }
+  h3 { font-size: 15px; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  .muted, small { color: var(--muted); }
+  .calendar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .calendar form { display: flex; gap: 4px; }
+  .calendar a, .calendar .unavailable { padding: 4px 8px; }
+  .calendar .unavailable { color: var(--muted); opacity: .65; }
+  .panel { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+  .measure { display: block; font-size: clamp(20px, 4vw, 30px); line-height: 1.2; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .rating { display: inline-block; background: var(--tint); color: var(--accent); font-size: 12px; font-weight: 650; padding: 0 7px; border-radius: 4px; margin-top: 4px; }
+  .rating::first-letter { text-transform: uppercase; }
+  .explore { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 12px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-bottom: 1px solid var(--line); margin: 8px 0 12px; }
+  button, input[type="date"] { font: inherit; color: inherit; background: white; border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; }
+  button { cursor: pointer; }
+  .tabs button { border-radius: 5px 5px 0 0; border-bottom: 2px solid transparent; }
+  .tabs button[aria-selected="true"] { background: var(--tint); border-bottom-color: var(--accent); color: var(--accent); font-weight: 650; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  figure { margin: 12px 0 0; }
+  .chart { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px; }
+  .axis { position: relative; min-width: 4ch; text-align: right; }
+  .axis span { position: absolute; right: 0; transform: translateY(-50%); }
+  .axis::before { content: attr(data-max); visibility: hidden; }
+  svg { display: block; width: 100%; height: 144px; overflow: visible; }
+  .plot { position: relative; touch-action: pan-y; }
+  .tooltip { position: absolute; z-index: 1; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px;
+    background: white; color: var(--ink); font: 12px/1.5 system-ui, sans-serif; letter-spacing: normal; }
+  .plot .tooltip { top: 3px; left: clamp(0px, calc(var(--day-x) - 76px), 100% - 152px);
+    width: min(152px, 100%); pointer-events: none; }
+  .plot .tooltip b, .plot .tooltip span { display: block; }
+  .tooltip-severity::first-letter { text-transform: uppercase; }
+  .count-with-units { position: relative; }
+  .count-with-units .tooltip { display: none; top: 100%; right: 0; width: max-content; max-width: 150px; text-align: left; }
+  .tabs .count-with-units .tooltip { right: auto; left: 0; }
+  .tabs button:last-child .tooltip { left: auto; right: 0; }
+  .count-with-units:hover .tooltip, :is(button, summary):focus-visible .count-with-units .tooltip { display: block; }
+  .axis, .ticks { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ticks { grid-column: 2; display: flex; justify-content: space-between; gap: 4px; }
+  .ticks span:last-child { text-align: right; }
+  .chart-bar { fill: #77a58e; }
+  .chart-bar.selected { fill: var(--accent); }
+  .chart-bar[data-severity="none"] { fill: #8b8b8b; }
+  .chart-bar[data-severity="low"] { fill: #5b8cb1; }
+  .chart-bar[data-severity="medium"] { fill: #376a92; }
+  .chart-bar[data-severity="heavy"] { fill: #1c4b70; }
+  .chart-bar[data-severity="extremely high"] { fill: #0d2d48; }
+  .chart-bar.selected[data-severity] { stroke: var(--ink); stroke-width: .75px; vector-effect: non-scaling-stroke; }
+  .trend-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .details label { display: block; margin: 5px 0; }
+  .type-detail { border-top: 1px solid var(--line); }
+  .type-detail summary { cursor: pointer; padding: 6px 0; }
+  .type-label { display: inline-flex; justify-content: space-between; gap: 8px; width: calc(100% - 1.4em); vertical-align: top; }
+  .type-count { font-variant-numeric: tabular-nums; }
+  .type-detail .chart { margin: 4px 0 10px; }
+  @media (max-width: 680px) { .explore { grid-template-columns: 1fr; } }
+</style>
+<script src="data.js"></script>
+</head>
+<body>
+<div id="app"><main>Loading archive preview…</main></div>
+<script type="module">
+import { h, render } from "https://esm.sh/preact@10";
+import { useEffect, useState } from "https://esm.sh/preact@10/hooks";
+import htm from "https://esm.sh/htm@3";
+
+const html = htm.bind(h);
+const root = document.getElementById("app");
+const source = "https://www.houstonhealth.org/services/pollen-mold/";
+const names = { tree: "Tree pollen", weed: "Weed pollen", mold: "Mold spores" };
+const trendDays = 90;
+const units = "Counts per cubic meter of air";
+const dayNumber = date => Date.parse(date) / 86400000;
+const dateAt = day => new Date(day * 86400000).toISOString().slice(0, 10);
+const dateLabel = (date, year = true) => new Intl.DateTimeFormat("en-US", {
+  month: "short", day: "numeric", ...(year && { year: "numeric" }), timeZone: "UTC"
+}).format(new Date(date));
+const number = value => value == null ? "—" : value.toLocaleString("en-US");
+
+function Count({ value, missing = "—" }) {
+  if (value == null) return missing;
+  return html`<span class="count-with-units">${number(value)}<span class="tooltip" role="tooltip">${units}</span></span>`;
+}
+
+const data = window.DATA;
+
+function readCategory() {
+  const category = new URLSearchParams(location.hash.slice(1)).get("category");
+  return data.categories.includes(category) ? category : data.categories[0];
+}
+
+function useCategory() {
+  const [category, setCategory] = useState(readCategory);
+  useEffect(() => {
+    const refresh = () => setCategory(readCategory());
+    addEventListener("hashchange", refresh);
+    return () => removeEventListener("hashchange", refresh);
+  }, []);
+  return [category, next => { location.hash = categoryHash(next); }];
+}
+
+const categoryHash = category => category === data.categories[0] ? "" : `#category=${category}`;
+const dayUrl = (date, category) => `?date=${date}${categoryHash(category)}`;
+
+function useEntryState(name, initial) {
+  const [entry] = useState(() => {
+    if (!history.state?.pollenEntry) {
+      history.replaceState({ ...history.state, pollenEntry: Math.random().toString(36).slice(2) }, "");
+    }
+    return `pollen:${name}:${history.state.pollenEntry}`;
+  });
+  const [value, setValue] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(entry)) ?? initial; } catch { return initial; }
+  });
+  useEffect(() => {
+    try { sessionStorage.setItem(entry, JSON.stringify(value)); } catch { /* Storage is optional in previews. */ }
+  }, [entry, value]);
+  return [value, setValue];
+}
+
+function Trend({ label, series, start, end }) {
+  const [active, setActive] = useState(null);
+  const W = 480, H = 144, T = 10, B = 132;
+  const step = W / trendDays;
+  const max = Math.max(1, ...series.map(([, count]) => count ?? 0));
+  const unit = 10 ** Math.floor(Math.log10(max));
+  const ceiling = Math.ceil(max / unit) * unit;
+  const y = value => B - (B - T) * value / ceiling;
+  const ticks = [ceiling, 0];
+  const activeDate = active == null ? null : dateAt(active);
+  const activeRow = activeDate && series.find(([date]) => date === activeDate);
+  const activeCount = activeRow?.[1];
+  const showPointer = event => {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    const offset = Math.floor((event.clientX - left) / width * trendDays);
+    setActive(start + Math.max(0, Math.min(trendDays - 1, offset)));
+  };
+  const showKey = event => {
+    const current = active ?? end;
+    const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: start, End: end }[event.key];
+    if (event.key === "Escape") setActive(null);
+    if (next == null) return;
+    event.preventDefault();
+    setActive(Math.max(start, Math.min(end, next)));
+  };
+  return html`<figure class="chart">
+    <div class="axis" data-max=${number(ceiling)} aria-hidden="true">
+      ${ticks.map(tick => html`<span key=${tick} style=${{ top: `${y(tick)}px` }}>${number(tick)}</span>`)}
+    </div>
+    <div class="plot" tabindex="0" role="group" aria-label=${`${label} chart. Use arrow keys to inspect dates.`}
+      onPointerMove=${event => { if (event.pointerType !== "touch") showPointer(event); }}
+      onPointerUp=${event => { if (event.pointerType === "touch") showPointer(event); }}
+      onPointerLeave=${event => { if (event.pointerType !== "touch") setActive(null); }}
+      onPointerCancel=${() => setActive(null)} onKeyDown=${showKey} onBlur=${() => setActive(null)}>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        ${ticks.map(tick => html`<line key=${tick} x1="0" y1=${y(tick)} x2=${W} y2=${y(tick)} stroke="#d9e4d9" />`)}
+        ${series.map(([date, count, severity]) => {
+          if (count == null) return null;
+          const day = dayNumber(date);
+          const x = (day - start) * step;
+          const height = Math.max(1.5, B - y(count));
+          return html`<rect key=${date} class=${day === end ? "chart-bar selected" : "chart-bar"} data-severity=${severity}
+            x=${x} y=${B - height} width=${step} height=${height} />`;
+        })}
+        ${activeDate && html`<line x1=${(active - start + .5) * step} x2=${(active - start + .5) * step}
+          y1=${T} y2=${B} stroke="#246548" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />`}
+      </svg>
+      <div aria-live="polite">${activeDate && html`<div class="tooltip" role="tooltip"
+        style=${{ "--day-x": `${(active - start + .5) / trendDays * 100}%` }}>
+        <b>${dateLabel(activeDate)}</b>
+        <span>${activeCount != null ? `${number(activeCount)} per m³ of air` : activeRow ? "Incomplete count" : "No observation"}</span>
+        ${activeRow?.[2] && html`<span class="tooltip-severity">${activeRow[2]}</span>`}
+      </div>`}</div>
+    </div>
+    <div class="ticks"><span>${dateLabel(dateAt(start))}</span><span>${dateLabel(dateAt(end))}</span></div>
+  </figure>`;
+}
+
+function DayDetail({ selected, category, rows, start, end }) {
+  const [showZeros, setShowZeros] = useEntryState("zeros", false);
+  const [expanded, setExpanded] = useEntryState("expanded", {});
+  const counts = selected[3];
+  const visible = data.types.flatMap(({ type, category: group }, i) =>
+    group === category && (showZeros || counts[i] !== 0) ? [{ type, count: counts[i], i }] : [])
+    .sort((a, b) => (b.count ?? -1) - (a.count ?? -1));
+  return html`<section class="panel details" aria-labelledby="detail-title">
+    <h2 id="detail-title">What drove the count?</h2>
+    <label><input type="checkbox" checked=${showZeros} onChange=${event => setShowZeros(event.currentTarget.checked)} /> Show measured zeros</label>
+    ${visible.length ? visible.map(({ type, count, i }) => html`<details class="type-detail" key=${type}
+      open=${Boolean(expanded[i])} onToggle=${event => {
+        const open = event.currentTarget.open;
+        setExpanded(previous => Boolean(previous[i]) === open ? previous : { ...previous, [i]: open });
+      }}>
+      <summary><span class="type-label"><span>${type}</span>
+        <span class="type-count"><${Count} value=${count} missing="Missing" /></span>
+      </span></summary>
+      ${expanded[i] && html`<${Trend} label=${type} series=${rows.map(row => [row[0], row[3][i]])} start=${start} end=${end} />`}
+    </details>`) : html`<p class="muted">All measured types were zero.</p>`}
+  </section>`;
+}
+
+function Calendar({ date, category, first, latest }) {
+  const prev = data.days.findLast(([day]) => day < date)?.[0];
+  const next = data.days.find(([day]) => day > date)?.[0];
+  const link = (day, label) => day ? html`<a href=${dayUrl(day, category)}>${label}</a>` :
+    html`<span class="unavailable" aria-disabled="true">${label}</span>`;
+  return html`<nav class="calendar" aria-label="Observation calendar">
+    ${link(prev, "‹ Previous report")}
+    <form onSubmit=${event => {
+      event.preventDefault();
+      location.href = dayUrl(event.currentTarget.elements.date.value, category);
+    }}>
+      <input type="date" name="date" aria-label="Observation date" required value=${date} min=${first} max=${latest} />
+      <button type="submit">Go</button>
+    </form>
+    ${link(next, "Next report ›")}
+    ${date !== latest && link(latest, "Latest report")}
+  </nav>`;
+}
+
+function CategoryTabs({ category, select, totals }) {
+  const categories = data.categories;
+  const handleKey = (event, index) => {
+    const last = categories.length - 1;
+    const next = { ArrowLeft: index === 0 ? last : index - 1,
+      ArrowRight: index === last ? 0 : index + 1, Home: 0, End: last }[event.key];
+    if (next == null) return;
+    event.preventDefault();
+    const target = categories[next];
+    select(target);
+    document.getElementById(`tab-${target}`).focus();
+  };
+  return html`<div class="tabs" role="tablist" aria-label="Pollen and mold categories">
+    ${categories.map((key, index) => html`<button key=${key} id=${`tab-${key}`} role="tab" type="button"
+      aria-controls="category-panel" aria-selected=${category === key} tabindex=${category === key ? 0 : -1}
+      onClick=${() => select(key)} onKeyDown=${event => handleKey(event, index)}>
+      ${names[key]}
+      <b class="measure"><${Count} value=${totals?.[index]} /></b>
+    </button>`)}
+  </div>`;
+}
+
+function App() {
+  const [category, selectCategory] = useCategory();
+  const index = data.categories.indexOf(category);
+  const first = data.days[0][0];
+  const latest = data.days.at(-1)[0];
+  const requested = new URLSearchParams(location.search).get("date");
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(requested) && requested >= first && requested <= latest &&
+    Number.isFinite(dayNumber(requested)) && dateAt(dayNumber(requested)) === requested;
+  const date = valid ? requested : latest;
+  const selected = data.days.find(([day]) => day === date);
+  const end = dayNumber(date);
+  const start = end - trendDays + 1;
+  const rows = data.days.filter(([day]) => day >= dateAt(start) && day <= date);
+  useEffect(() => { document.title = `${dateLabel(date)} · Houston pollen and mold`; }, [date]);
+  return html`<main>
+    <header>
+      <h1>Houston pollen and mold</h1>
+      <p class="muted"><a href=${source}>Houston Health Department reports</a> · Weekdays only</p>
+      <${Calendar} date=${date} category=${category} first=${first} latest=${latest} />
+    </header>
+    <h2>${dateLabel(date)}</h2>
+    <${CategoryTabs} category=${category} select=${selectCategory} totals=${selected?.[1]} />
+    <div id="category-panel" role="tabpanel" aria-labelledby=${`tab-${category}`} tabindex="0">
+      ${!selected && html`<p class="muted">No archived observation for this date.</p>`}
+      <div class="explore">
+        <section class="panel" aria-labelledby="trend-title">
+          <div class="trend-heading"><h2 id="trend-title">90-day trend</h2>
+            ${selected && html`<span class="rating">${selected[2][index] ?? "Incomplete"}</span>`}
+          </div>
+          <${Trend} key=${category} label=${names[category]} series=${rows.map(row => [row[0], row[1][index], row[2][index]])} start=${start} end=${end} />
+        </section>
+        ${selected && html`<${DayDetail} key=${category} selected=${selected} category=${category} rows=${rows} start=${start} end=${end} />`}
+      </div>
+    </div>
+  </main>`;
+}
+
+if (!data?.days.length) {
+  root.textContent = "Archive not loaded. Run Rscript build-preview.R from the repository root.";
+} else {
+  render(html`<${App} />`, root);
+}
+</script>
+</body>
+</html>

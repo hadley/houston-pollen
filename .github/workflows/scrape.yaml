@@ -34,3 +34,30 @@ jobs:
     - uses: stefanzweifel/git-auto-commit-action@v5
       with:
         commit_message: ${{ steps.commit_message_step.outputs.commit_message }}
+
+    - name: Build Pages data
+      if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      run: Rscript build-preview.R
+
+    - name: Upload Pages artifact
+      if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      uses: actions/upload-pages-artifact@v4
+      with:
+        path: app
+
+  deploy:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: scrape
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
