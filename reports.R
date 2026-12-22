@@ -29,13 +29,28 @@ report_urls <- function(start, read_page = read_report) {
   split(unname(urls), names(urls))
 }
 
-report_items <- function(urls, read_page = read_report) {
+report_counts <- function(urls, date, read_page = read_report) {
   # A date can have multiple entries, including empty placeholders.
   for (url in urls) {
     page <- tryCatch(read_page(url), httr2_http_404 = function(cnd) NULL)
     if (is.null(page)) next
     items <- html_elements(page, ".coh-style-multi-column-two-column li")
-    if (length(items)) return(items)
+    if (!length(items)) next
+
+    pieces <- str_split_fixed(html_text(items), ":\\s*", 2)
+    return(data.frame(
+      date = date,
+      type = c(pieces[, 1], "Grass pollen"),
+      count = c(as.integer(str_replace(pieces[, 2], ",", "")), grass_count(page))
+    ))
   }
   NULL
+}
+
+grass_count <- function(page) {
+  # The summary puts the label, severity and count on separate lines.
+  text <- html_elements(page, "p") |> html_text2() |> str_squish()
+  pattern <- regex("^Grass pollen [a-z ]+ ([0-9]+(?:,[0-9]{3})*)$", ignore_case = TRUE)
+  count <- str_match(text, pattern)[, 2]
+  as.integer(str_remove_all(count[!is.na(count)][1], ","))
 }

@@ -96,6 +96,9 @@
     header { margin-bottom: 18px; }
     .explore { grid-template-columns: 1fr; gap: 22px; margin-top: 22px; }
   }
+  @media (max-width: 500px) {
+    .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 400px) {
     .calendar { gap: 3px; }
     .date-button { padding: 0 4px; }

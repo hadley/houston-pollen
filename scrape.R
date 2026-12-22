@@ -24,19 +24,11 @@ gha_notice("{length(todo)} dates to process")
 
 if (length(todo)) urls <- report_urls(min(todo))
 for (date in as.list(todo)) {
-  li <- report_items(urls[[as.character(date)]])
-  if (is.null(li)) {
+  df <- report_counts(urls[[as.character(date)]], date)
+  if (is.null(df)) {
     gha_warning("No pollen report found for {date}")
     next
   }
-  gha_notice("Found {length(li)} bullets", title = "Parsing")
-
-  pieces <- str_split_fixed(html_text(li), ":\\s*", 2)
-  df <- data.frame(
-    date = date,
-    type = pieces[, 1],
-    count = as.integer(str_replace(pieces[, 2], ",", ""))
-  )
   path <- file.path("data", paste0(date, ".parquet"))
   gha_notice("Writing {path}", title = "Parsing")
   nanoparquet::write_parquet(df, path)
