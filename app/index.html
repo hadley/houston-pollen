@@ -4,43 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Houston pollen and mold</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Serif+4:wght@500&amp;display=swap">
 <style>
-  :root { color-scheme: light; --ink: #192b23; --muted: #4d6559; --accent: #246548;
-    --line: #d9e4d9; --paper: #f4f7f1; --tint: #e9f3e8; }
+  :root { color-scheme: light; --ink: #183d37; --muted: #546964; --accent: #106859;
+    --line: #cedad3; --paper: #faf9f3; --tint: #e0f1ea; --border: #91aba2; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 'Source Sans 3', system-ui, sans-serif; }
   main { width: min(1120px, 100%); margin: auto; padding: 32px clamp(16px, 4vw, 40px); }
-  header { margin-bottom: 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 26px; }
+  footer { margin-top: 32px; font-size: 14px; }
   h1, h2, h3, p { margin: 0; }
-  h1 { font-size: clamp(30px, 5vw, 48px); letter-spacing: -.05em; line-height: 1.1; margin: 4px 0 8px; }
-  h2 { font-size: 21px; letter-spacing: -.025em; }
-  h3 { font-size: 15px; }
+  h1 { display: flex; align-items: center; gap: .22em; font: 500 clamp(22px, 7.3vw, 42px)/1.15 'Source Serif 4', Georgia, serif; letter-spacing: -.045em; }
+  h1 svg { width: 1em; height: 1em; color: var(--accent); }
+  h2 { font-size: 22px; letter-spacing: -.02em; margin-bottom: 12px; }
   a { color: var(--accent); text-underline-offset: .18em; }
   .muted, small { color: var(--muted); }
-  .calendar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
-  .calendar form { display: flex; gap: 4px; }
-  .calendar a, .calendar .unavailable { padding: 4px 8px; }
-  .calendar .unavailable { color: var(--muted); opacity: .65; }
-  .panel { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
-  .measure { display: block; font-size: clamp(20px, 4vw, 30px); line-height: 1.2; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-  .rating { display: inline-block; background: var(--tint); color: var(--accent); font-size: 12px; font-weight: 650; padding: 0 7px; border-radius: 4px; margin-top: 4px; }
+  .calendar { display: flex; gap: 6px; align-items: center; font-size: clamp(16px, 4.6vw, 20px); }
+  .calendar a, .date-button, .calendar .unavailable { display: grid; place-items: center; height: 50px; min-width: 46px; }
+  .calendar :is(.arrow, .date-button), .tabs button { border: 1px solid var(--border); background: white; border-radius: 9px; cursor: pointer; }
+  .calendar .arrow { font-size: 28px; text-decoration: none; }
+  .calendar .unavailable { opacity: .45; cursor: default; }
+  .date-button { padding: 0 16px; font-weight: 600; white-space: nowrap; }
+  .calendar a:not(.arrow) { font-size: 16px; }
+  .picker { width: min(400px, 96vw); max-width: none; padding: clamp(10px, 3vw, 20px); background: white;
+    border: 1px solid var(--line); border-radius: 16px; color: var(--ink); font-size: 18px; }
+  .picker::backdrop { background: #183d3740; }
+  .picker-header { display: flex; gap: 4px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .picker button, .picker select { border: 0; border-radius: 8px; background: transparent; height: 46px; padding: 0; }
+  .picker select { font: inherit; font-weight: 600; color: inherit; cursor: pointer; }
+  .picker-header button { min-width: 40px; font-size: 26px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 2px; }
+  .days span { font-size: 15px; color: var(--muted); padding-bottom: 5px; }
+  .picker button:disabled { cursor: default; color: #a3afac; }
+  .picker button:enabled:hover, .picker select:hover { background: var(--tint); }
+  .picker .days button[aria-current] { background: var(--accent); color: white; font-weight: 600; }
+  .explore { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 32px; margin-top: 28px; }
+  .measure { display: block; font-size: clamp(25px, 4vw, 38px); line-height: 1.15; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+  .rating { display: block; color: var(--accent); font-size: 14px; margin-top: 3px; }
+  .rating[data-level="medium"] { color: #914e06; }
+  .rating[data-level="heavy"], .rating[data-level="extremely high"] { color: #a13929; }
   .rating::first-letter { text-transform: uppercase; }
-  .explore { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 12px; }
-  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-bottom: 1px solid var(--line); margin: 8px 0 12px; }
-  button, input[type="date"] { font: inherit; color: inherit; background: white; border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; }
-  button { cursor: pointer; }
-  .tabs button { border-radius: 5px 5px 0 0; border-bottom: 2px solid transparent; }
-  .tabs button[aria-selected="true"] { background: var(--tint); border-bottom-color: var(--accent); color: var(--accent); font-weight: 650; }
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.3vw, 14px); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .tabs button { font-size: clamp(14px, 4vw, 17px); font-weight: 600; padding: 12px 2px; box-shadow: 0 2px 0 var(--line); }
+  .calendar a.arrow:hover, .date-button:hover, .tabs button:hover { border-color: var(--accent); background: #eff7f2; }
+  .tabs button[aria-selected="true"] { background: var(--tint); border-color: var(--accent); box-shadow: inset 0 -4px var(--accent); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   figure { margin: 12px 0 0; }
   .chart { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px; }
-  .axis { position: relative; min-width: 4ch; text-align: right; }
+  .axis { position: relative; text-align: right; line-height: 1.2; white-space: nowrap; }
   .axis span { position: absolute; right: 0; transform: translateY(-50%); }
   .axis::before { content: attr(data-max); visibility: hidden; }
-  svg { display: block; width: 100%; height: 144px; overflow: visible; }
+  .plot svg { display: block; width: 100%; height: 100%; }
   .plot { position: relative; touch-action: pan-y; }
   .tooltip { position: absolute; z-index: 1; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px;
-    background: white; color: var(--ink); font: 12px/1.5 system-ui, sans-serif; letter-spacing: normal; }
+    background: white; color: var(--ink); font: 14px/1.35 'Source Sans 3', system-ui, sans-serif; letter-spacing: normal; }
   .plot .tooltip { top: 3px; left: clamp(0px, calc(var(--day-x) - 76px), 100% - 152px);
     width: min(152px, 100%); pointer-events: none; }
   .plot .tooltip b, .plot .tooltip span { display: block; }
@@ -50,25 +68,41 @@
   .tabs .count-with-units .tooltip { right: auto; left: 0; }
   .tabs button:last-child .tooltip { left: auto; right: 0; }
   .count-with-units:hover .tooltip, :is(button, summary):focus-visible .count-with-units .tooltip { display: block; }
-  .axis, .ticks { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .ticks { grid-column: 2; display: flex; justify-content: space-between; gap: 4px; }
-  .ticks span:last-child { text-align: right; }
-  .chart-bar { fill: #77a58e; }
+  .axis, .ticks { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .ticks { grid-column: 2; position: relative; height: 1.5em; }
+  .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .ticks span:first-child { transform: none; }
+  .ticks span:last-child { transform: translateX(-100%); }
+  .chart-bar { fill: #41877e; }
   .chart-bar.selected { fill: var(--accent); }
   .chart-bar[data-severity="none"] { fill: #8b8b8b; }
-  .chart-bar[data-severity="low"] { fill: #5b8cb1; }
-  .chart-bar[data-severity="medium"] { fill: #376a92; }
-  .chart-bar[data-severity="heavy"] { fill: #1c4b70; }
-  .chart-bar[data-severity="extremely high"] { fill: #0d2d48; }
+  .chart-bar[data-severity="low"] { fill: #76aaa0; }
+  .chart-bar[data-severity="medium"] { fill: #41877e; }
+  .chart-bar[data-severity="heavy"] { fill: #185d57; }
+  .chart-bar[data-severity="extremely high"] { fill: #113632; }
   .chart-bar.selected[data-severity] { stroke: var(--ink); stroke-width: .75px; vector-effect: non-scaling-stroke; }
-  .trend-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .details label { display: block; margin: 5px 0; }
+  .details button { color: var(--accent); background: none; border: 0; padding: 10px 0; text-decoration: underline; text-underline-offset: .18em; }
   .type-detail { border-top: 1px solid var(--line); }
-  .type-detail summary { cursor: pointer; padding: 6px 0; }
-  .type-label { display: inline-flex; justify-content: space-between; gap: 8px; width: calc(100% - 1.4em); vertical-align: top; }
+  .type-detail summary { position: relative; display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 10px 0; }
+  .type-detail summary::-webkit-details-marker { display: none; }
+  .type-detail summary::before { content: '›'; color: var(--accent); font-size: 20px; line-height: 1; }
+  .type-detail[open] summary::before { transform: rotate(90deg); }
+  .type-detail summary::after { content: ''; position: absolute; bottom: 0; left: 0; height: 3px; width: var(--share); background: #71a89c; }
+  .type-label { display: flex; justify-content: space-between; gap: 8px; flex: 1; overflow-wrap: anywhere; }
   .type-count { font-variant-numeric: tabular-nums; }
   .type-detail .chart { margin: 4px 0 10px; }
-  @media (max-width: 680px) { .explore { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    main { padding-top: 20px; }
+    header { margin-bottom: 18px; }
+    .explore { grid-template-columns: 1fr; gap: 22px; margin-top: 22px; }
+  }
+  @media (max-width: 400px) {
+    .calendar { gap: 3px; }
+    .date-button { padding: 0 4px; }
+    .calendar .arrow { min-width: 44px; }
+    .picker select { font-size: 16px; }
+    .rating { font-size: 12px; }
+  }
 </style>
 <script src="data.js"></script>
 </head>
@@ -76,7 +110,7 @@
 <div id="app"><main>Loading archive preview…</main></div>
 <script type="module">
 import { h, render } from "https://esm.sh/preact@10";
-import { useEffect, useState } from "https://esm.sh/preact@10/hooks";
+import { useEffect, useRef, useState } from "https://esm.sh/preact@10/hooks";
 import htm from "https://esm.sh/htm@3";
 
 const html = htm.bind(h);
@@ -104,14 +138,25 @@ function readCategory() {
   return data.categories.includes(category) ? category : data.categories[0];
 }
 
-function useCategory() {
-  const [category, setCategory] = useState(readCategory);
+function useReport() {
+  const [url, setUrl] = useState(location.href);
   useEffect(() => {
-    const refresh = () => setCategory(readCategory());
+    const refresh = () => setUrl(location.href);
     addEventListener("hashchange", refresh);
-    return () => removeEventListener("hashchange", refresh);
+    addEventListener("popstate", refresh);
+    return () => {
+      removeEventListener("hashchange", refresh);
+      removeEventListener("popstate", refresh);
+    };
   }, []);
-  return [category, next => { location.hash = categoryHash(next); }];
+  const category = readCategory();
+  const changeDate = date => {
+    const next = dayUrl(date, category);
+    if (new URL(next, url).href === url) return;
+    history.pushState(history.state, "", next);
+    setUrl(location.href);
+  };
+  return { category, changeDate, selectCategory: next => { location.hash = categoryHash(next); } };
 }
 
 const categoryHash = category => category === data.categories[0] ? "" : `#category=${category}`;
@@ -133,15 +178,21 @@ function useEntryState(name, initial) {
   return [value, setValue];
 }
 
-function Trend({ label, series, start, end }) {
+function Trend({ label, series, start, end, compact = false }) {
   const [active, setActive] = useState(null);
-  const W = 480, H = 144, T = 10, B = 132;
+  const W = 480, H = compact ? 144 : 200, T = 12, B = H - 12;
   const step = W / trendDays;
   const max = Math.max(1, ...series.map(([, count]) => count ?? 0));
-  const unit = 10 ** Math.floor(Math.log10(max));
-  const ceiling = Math.ceil(max / unit) * unit;
+  const unit = 10 ** Math.floor(Math.log10(max / 4));
+  const interval = Math.max(1, [1, 2, 2.5, 5, 10].find(n => n * unit * 4 >= max) * unit);
+  const ceiling = Math.ceil(max / interval) * interval;
   const y = value => B - (B - T) * value / ceiling;
-  const ticks = [ceiling, 0];
+  const ticks = Array.from({ length: ceiling / interval + 1 }, (_, i) => i * interval);
+  const dates = [start];
+  for (let day = start + 22; day <= end - 22; day++) {
+    if (dateAt(day).endsWith('-01')) dates.push(day);
+  }
+  dates.push(end);
   const activeDate = active == null ? null : dateAt(active);
   const activeRow = activeDate && series.find(([date]) => date === activeDate);
   const activeCount = activeRow?.[1];
@@ -158,7 +209,7 @@ function Trend({ label, series, start, end }) {
     event.preventDefault();
     setActive(Math.max(start, Math.min(end, next)));
   };
-  return html`<figure class="chart">
+  return html`<figure class="chart" style=${{ gridTemplateRows: `${H}px auto` }}>
     <div class="axis" data-max=${number(ceiling)} aria-hidden="true">
       ${ticks.map(tick => html`<span key=${tick} style=${{ top: `${y(tick)}px` }}>${number(tick)}</span>`)}
     </div>
@@ -168,17 +219,17 @@ function Trend({ label, series, start, end }) {
       onPointerLeave=${event => { if (event.pointerType !== "touch") setActive(null); }}
       onPointerCancel=${() => setActive(null)} onKeyDown=${showKey} onBlur=${() => setActive(null)}>
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-        ${ticks.map(tick => html`<line key=${tick} x1="0" y1=${y(tick)} x2=${W} y2=${y(tick)} stroke="#d9e4d9" />`)}
+        ${ticks.map(tick => html`<line key=${tick} x1="0" y1=${y(tick)} x2=${W} y2=${y(tick)} stroke="var(--line)" />`)}
         ${series.map(([date, count, severity]) => {
           if (count == null) return null;
           const day = dayNumber(date);
           const x = (day - start) * step;
           const height = Math.max(1.5, B - y(count));
           return html`<rect key=${date} class=${day === end ? "chart-bar selected" : "chart-bar"} data-severity=${severity}
-            x=${x} y=${B - height} width=${step} height=${height} />`;
+            x=${x} y=${B - height} width=${step * .86} height=${height} />`;
         })}
         ${activeDate && html`<line x1=${(active - start + .5) * step} x2=${(active - start + .5) * step}
-          y1=${T} y2=${B} stroke="#246548" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />`}
+          y1=${T} y2=${B} stroke="var(--accent)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />`}
       </svg>
       <div aria-live="polite">${activeDate && html`<div class="tooltip" role="tooltip"
         style=${{ "--day-x": `${(active - start + .5) / trendDays * 100}%` }}>
@@ -187,53 +238,99 @@ function Trend({ label, series, start, end }) {
         ${activeRow?.[2] && html`<span class="tooltip-severity">${activeRow[2]}</span>`}
       </div>`}</div>
     </div>
-    <div class="ticks"><span>${dateLabel(dateAt(start))}</span><span>${dateLabel(dateAt(end))}</span></div>
+    <div class="ticks">${dates.map(day => html`<span key=${day} style=${{ left: `${100 * (day - start) / (end - start)}%` }}>${dateLabel(dateAt(day), false)}</span>`)}</div>
   </figure>`;
 }
 
 function DayDetail({ selected, category, rows, start, end }) {
-  const [showZeros, setShowZeros] = useEntryState("zeros", false);
+  const [showAll, setShowAll] = useEntryState("all", false);
   const [expanded, setExpanded] = useEntryState("expanded", {});
   const counts = selected[3];
-  const visible = data.types.flatMap(({ type, category: group }, i) =>
-    group === category && (showZeros || counts[i] !== 0) ? [{ type, count: counts[i], i }] : [])
+  const total = selected[1][data.categories.indexOf(category)];
+  const types = data.types.flatMap(({ type, category: group }, i) =>
+    group === category ? [{ type, count: counts[i], i }] : [])
     .sort((a, b) => (b.count ?? -1) - (a.count ?? -1));
-  return html`<section class="panel details" aria-labelledby="detail-title">
-    <h2 id="detail-title">What drove the count?</h2>
-    <label><input type="checkbox" checked=${showZeros} onChange=${event => setShowZeros(event.currentTarget.checked)} /> Show measured zeros</label>
+  const preview = types.filter(({ count }) => count !== 0).slice(0, 5);
+  const visible = showAll ? types : preview;
+  return html`<section class="details" aria-labelledby="detail-title">
+    <h2 id="detail-title">By type</h2>
     ${visible.length ? visible.map(({ type, count, i }) => html`<details class="type-detail" key=${type}
       open=${Boolean(expanded[i])} onToggle=${event => {
         const open = event.currentTarget.open;
         setExpanded(previous => Boolean(previous[i]) === open ? previous : { ...previous, [i]: open });
       }}>
-      <summary><span class="type-label"><span>${type}</span>
+      <summary style=${{ "--share": total && count ? `${100 * count / total}%` : "0%" }}><span class="type-label"><span>${type}</span>
         <span class="type-count"><${Count} value=${count} missing="Missing" /></span>
       </span></summary>
-      ${expanded[i] && html`<${Trend} label=${type} series=${rows.map(row => [row[0], row[3][i]])} start=${start} end=${end} />`}
+      ${expanded[i] && html`<${Trend} key=${end} compact label=${type} series=${rows.map(row => [row[0], row[3][i]])} start=${start} end=${end} />`}
     </details>`) : html`<p class="muted">All measured types were zero.</p>`}
+    ${types.length > preview.length && html`<button aria-expanded=${showAll} onClick=${() => setShowAll(!showAll)}>
+      ${showAll ? "Show fewer types" : `Show all types (${types.length})`}
+    </button>`}
   </section>`;
 }
 
-function Calendar({ date, category, first, latest }) {
+const reports = new Set(data?.days.map(([date]) => date));
+const months = [...new Set([...reports].map(date => date.slice(0, 7)))];
+
+function DatePicker({ date, changeDate, label }) {
+  const dialog = useRef(null);
+  const [month, setMonth] = useState(date.slice(0, 7));
+  const index = months.indexOf(month);
+  const first = new Date(`${month}-01`);
+  const count = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  const open = () => {
+    setMonth(date.slice(0, 7));
+    dialog.current.showModal();
+    requestAnimationFrame(() => dialog.current?.querySelector('[aria-current]')?.focus());
+  };
+  return html`<button class="date-button" aria-haspopup="dialog" onClick=${open}>${label} ▾</button>
+    <dialog class="picker" ref=${dialog} aria-label="Choose a report date" closedby="any">
+      <div class="picker-header">
+        <button aria-label="Previous month" disabled=${index <= 0} onClick=${() => setMonth(months[index - 1])}>‹</button>
+        <select aria-label="Month and year" value=${month} onChange=${event => setMonth(event.currentTarget.value)}>
+          ${months.map(m => html`<option key=${m} value=${m}>${new Date(`${m}-01`).toLocaleDateString('en-US', {
+            month: 'long', year: 'numeric', timeZone: 'UTC'
+          })}</option>`)}
+        </select>
+        <button aria-label="Next month" disabled=${index === months.length - 1} onClick=${() => setMonth(months[index + 1])}>›</button>
+        <button aria-label="Close calendar" onClick=${() => dialog.current.close()}>×</button>
+      </div>
+      <div class="days">
+        ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day => html`<span key=${day}>${day}</span>`)}
+        ${Array.from({ length: count }, (_, i) => {
+          const day = dateAt(dayNumber(`${month}-01`) + i);
+          return html`<button key=${day} disabled=${!reports.has(day)} aria-label=${dateLabel(day)}
+            aria-current=${day === date ? 'date' : undefined} style=${i === 0 ? { gridColumnStart: first.getUTCDay() + 1 } : undefined}
+            onClick=${() => { dialog.current.close(); changeDate(day); }}>${i + 1}</button>`;
+        })}
+      </div>
+    </dialog>`;
+}
+
+function Calendar({ date, category, latest, changeDate }) {
   const prev = data.days.findLast(([day]) => day < date)?.[0];
   const next = data.days.find(([day]) => day > date)?.[0];
-  const link = (day, label) => day ? html`<a href=${dayUrl(day, category)}>${label}</a>` :
-    html`<span class="unavailable" aria-disabled="true">${label}</span>`;
-  return html`<nav class="calendar" aria-label="Observation calendar">
-    ${link(prev, "‹ Previous report")}
-    <form onSubmit=${event => {
+  const label = new Intl.DateTimeFormat("en-US", {
+    weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
+  }).format(new Date(date));
+  const link = (day, text, name) => html`<a class=${name && "arrow"} aria-label=${name}
+    href=${dayUrl(day, category)} onClick=${event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      location.href = dayUrl(event.currentTarget.elements.date.value, category);
-    }}>
-      <input type="date" name="date" aria-label="Observation date" required value=${date} min=${first} max=${latest} />
-      <button type="submit">Go</button>
-    </form>
-    ${link(next, "Next report ›")}
-    ${date !== latest && link(latest, "Latest report")}
+      changeDate(day);
+    }}>${text}</a>`;
+  const arrow = (day, text, name) => day ? link(day, text, name) :
+    html`<span class="arrow unavailable" aria-disabled="true" aria-label=${name}>${text}</span>`;
+  return html`<nav class="calendar" aria-label="Observation calendar">
+    ${arrow(prev, "‹", "Previous report")}
+    <${DatePicker} date=${date} label=${label} changeDate=${changeDate} />
+    ${arrow(next, "›", "Next report")}
+    ${date !== latest && link(latest, "Latest")}
   </nav>`;
 }
 
-function CategoryTabs({ category, select, totals }) {
+function CategoryTabs({ category, select, totals, ratings }) {
   const categories = data.categories;
   const handleKey = (event, index) => {
     const last = categories.length - 1;
@@ -251,12 +348,13 @@ function CategoryTabs({ category, select, totals }) {
       onClick=${() => select(key)} onKeyDown=${event => handleKey(event, index)}>
       ${names[key]}
       <b class="measure"><${Count} value=${totals?.[index]} /></b>
+      ${ratings && html`<span class="rating" data-level=${ratings[index]}>${ratings[index] ?? "Incomplete"}</span>`}
     </button>`)}
   </div>`;
 }
 
 function App() {
-  const [category, selectCategory] = useCategory();
+  const { category, selectCategory, changeDate } = useReport();
   const index = data.categories.indexOf(category);
   const first = data.days[0][0];
   const latest = data.days.at(-1)[0];
@@ -271,24 +369,23 @@ function App() {
   useEffect(() => { document.title = `${dateLabel(date)} · Houston pollen and mold`; }, [date]);
   return html`<main>
     <header>
-      <h1>Houston pollen and mold</h1>
-      <p class="muted"><a href=${source}>Houston Health Department reports</a> · Weekdays only</p>
-      <${Calendar} date=${date} category=${category} first=${first} latest=${latest} />
+      <h1><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 38Q16 19 29 12M10 30Q4 9 36 4Q34 33 10 30M17 22L17 14M17 22L26 22" />
+      </svg>Houston pollen and mold</h1>
+      <${Calendar} date=${date} category=${category} latest=${latest} changeDate=${changeDate} />
     </header>
-    <h2>${dateLabel(date)}</h2>
-    <${CategoryTabs} category=${category} select=${selectCategory} totals=${selected?.[1]} />
+    <${CategoryTabs} category=${category} select=${selectCategory} totals=${selected?.[1]} ratings=${selected?.[2]} />
     <div id="category-panel" role="tabpanel" aria-labelledby=${`tab-${category}`} tabindex="0">
-      ${!selected && html`<p class="muted">No archived observation for this date.</p>`}
+      ${!selected && html`<p class="muted" role="status">No report for this date. Use the arrows to find nearby reports.</p>`}
       <div class="explore">
-        <section class="panel" aria-labelledby="trend-title">
-          <div class="trend-heading"><h2 id="trend-title">90-day trend</h2>
-            ${selected && html`<span class="rating">${selected[2][index] ?? "Incomplete"}</span>`}
-          </div>
-          <${Trend} key=${category} label=${names[category]} series=${rows.map(row => [row[0], row[1][index], row[2][index]])} start=${start} end=${end} />
+        <section aria-labelledby="trend-title">
+          <h2 id="trend-title">Recent trend</h2>
+          <${Trend} key=${category + date} label=${names[category]} series=${rows.map(row => [row[0], row[1][index], row[2][index]])} start=${start} end=${end} />
         </section>
         ${selected && html`<${DayDetail} key=${category} selected=${selected} category=${category} rows=${rows} start=${start} end=${end} />`}
       </div>
     </div>
+    <footer class="muted">Weekday reports from the <a href=${source}>Houston Health Department</a></footer>
   </main>`;
 }
 
